@@ -1,0 +1,45 @@
+# Testbetrieb auf Strato hinter dem Nginx Proxy Manager (TLS dort).
+# Images werden lokal gebaut und per deploy.sh übertragen – Strato
+# kompiliert nichts.
+services:
+  sync:
+    image: pt-sync:${PT_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      PT_HINTER_PROXY: "1"
+      PT_URSPRUNG: "${PT_URSPRUNG}"
+      PT_REGISTRIERUNG: "${PT_REGISTRIERUNG:-einladung}"
+      PT_MAX_KONTO_MB: "${PT_MAX_KONTO_MB:-1024}"
+    volumes:
+      - sync-daten:/daten
+    expose:
+      - "8743"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/pt-sync", "gesund"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+    mem_limit: 256m
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  web:
+    image: pt-web:${PT_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${PT_WEB_PORT:-8095}:80"
+    depends_on:
+      sync:
+        condition: service_healthy
+    mem_limit: 64m
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  sync-daten:
