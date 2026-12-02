@@ -1,0 +1,5 @@
+# Web-App (fertiger Build aus app/tool/web_bauen.sh) plus nginx.
+# Build-Kontext: Repo-Wurzel.
+FROM nginx:alpine
+COPY server/deploy/strato/nginx.conf /etc/nginx/conf.d/default.conf
+COPY app/build/web /usr/share/nginx/html
