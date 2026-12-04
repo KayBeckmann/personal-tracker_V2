@@ -5,18 +5,26 @@ import '../core/sitzung.dart';
 
 enum Bereich {
   uebersicht('Übersicht', Icons.radio_button_checked),
-  termine('Termine', Icons.calendar_today_outlined),
-  aufgaben('Aufgaben', Icons.task_alt),
-  notizen('Notizen', Icons.notes_outlined),
-  finanzen('Haushaltsbuch', Icons.account_balance_wallet_outlined),
-  einkauf('Einkauf', Icons.shopping_cart_outlined),
-  vault('Vault', Icons.folder_open_outlined),
+  termine('Termine', Icons.calendar_today_outlined, modul: true),
+  aufgaben('Aufgaben', Icons.task_alt, modul: true),
+  notizen('Notizen', Icons.notes_outlined, modul: true),
+  finanzen('Haushaltsbuch', Icons.account_balance_wallet_outlined, modul: true, kurzTitel: 'Haushalt'),
+  einkauf('Einkauf', Icons.shopping_cart_outlined, modul: true),
   freigaben('Freigaben', Icons.group_outlined),
-  einstellungen('Speicher & Sicherheit', Icons.lock_outline);
+  einstellungen('Einstellungen', Icons.settings_outlined);
 
-  const Bereich(this.titel, this.icon);
+  const Bereich(this.titel, this.icon, {this.modul = false, this.kurzTitel});
   final String titel;
+  final String? kurzTitel;
+
+  /// Titel für die untere Leiste und die schmale Kopfzeile.
+  String get kurz => kurzTitel ?? titel;
   final IconData icon;
+
+  /// Module lassen sich in den Einstellungen abschalten.
+  final bool modul;
+
+  static List<Bereich> get module => [for (final b in values) if (b.modul) b];
 }
 
 class BereichNotifier extends Notifier<Bereich> {
@@ -27,10 +35,10 @@ class BereichNotifier extends Notifier<Bereich> {
 
 final bereichProvider = NotifierProvider<BereichNotifier, Bereich>(BereichNotifier.new);
 
-/// Bereiche in der Navigation; den Vault gibt es nur mit Sync (oder wenn
-/// schon Vault-Dateien da sind).
-List<Bereich> sichtbareBereiche({required bool vault, bool freigaben = false}) =>
-    [for (final b in Bereich.values) if ((b != Bereich.vault || vault) && (b != Bereich.freigaben || freigaben)) b];
+/// Bereiche in der Navigation: ohne abgeschaltete Module ([aus]);
+/// Freigaben nur mit Sync oder vorhandenen Räumen.
+List<Bereich> sichtbareBereiche({Set<String> aus = const {}, bool freigaben = false}) =>
+    [for (final b in Bereich.values) if (!aus.contains(b.name) && (b != Bereich.freigaben || freigaben)) b];
 
 /// Beim Start gelesenes Farbschema (liegt unverschlüsselt, damit schon
 /// der Entsperrbildschirm passt).

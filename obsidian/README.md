@@ -20,7 +20,7 @@ Danach in Obsidian unter **Einstellungen → Externe Erweiterungen** einschalten
 
 ## Einrichten
 
-1. In der Tracker-App unter **Speicher & Sicherheit → Synchronisieren → Gerät hinzufügen** einen Kopplungscode erzeugen. Er gilt 10 Minuten und nur einmal.
+1. In der Tracker-App unter **Einstellungen → Synchronisieren → Gerät hinzufügen** einen Kopplungscode erzeugen. Er gilt 10 Minuten und nur einmal.
 2. In Obsidian unter **Einstellungen → Personal Tracker Sync** Serveradresse, Gerätenamen und Code eingeben, dann **Verbinden**.
 3. Danach öffnet sich die **Vorschau**. Bis hierhin ist nichts übertragen. Sie zeigt:
    - **Hochladen:** was hochgeladen wird.
