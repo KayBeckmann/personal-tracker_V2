@@ -42,6 +42,11 @@ Future<String> direktEinrichten(WidgetTester tester, ProviderContainer c, {Strin
 }
 
 Future<void> tippe(WidgetTester tester, String key) async {
+  // Schmal liegen manche Bereiche hinter „Mehr“.
+  if (key.startsWith('nav-') && find.byKey(Key(key)).evaluate().isEmpty && find.byKey(const Key('nav-mehr')).evaluate().isNotEmpty) {
+    await tester.tap(find.byKey(const Key('nav-mehr')));
+    await tester.pumpAndSettle();
+  }
   await tester.ensureVisible(find.byKey(Key(key)));
   await tester.tap(find.byKey(Key(key)));
   await tester.pumpAndSettle();
@@ -346,6 +351,63 @@ void main() {
     expect(find.text('Willkommen zurück.'), findsOneWidget);
   });
 
+  testWidgets('Module abschalten: Menü, Mehr, Übersicht, Erfassen, Erinnerungen; schmale Leiste', (tester) async {
+    final g = TestGeraet();
+    final c = await appStarten(tester, g, groesse: handy);
+    await direktEinrichten(tester, c);
+    final jetzt = DateTime.now();
+    await tester.runAsync(() => c.read(sitzungProvider.notifier).speichereAufgabe(
+          Aufgabe(id: 'a1', titel: 'Heute fällig', faellig: tagVon(jetzt), erinnerungUm: 23 * 60 + 59, geaendert: jetzt),
+        ));
+    await tester.pumpAndSettle();
+
+    // Unten: Übersicht, drei Module, Mehr. Der Rest liegt hinter „Mehr“.
+    for (final k in ['nav-uebersicht', 'nav-termine', 'nav-aufgaben', 'nav-notizen', 'nav-mehr']) {
+      expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+    }
+    expect(find.byKey(const Key('nav-finanzen')), findsNothing);
+    await tippe(tester, 'nav-mehr');
+    expect(find.byKey(const Key('nav-finanzen')), findsOneWidget);
+    expect(find.byKey(const Key('nav-einkauf')), findsOneWidget);
+    await tippe(tester, 'nav-einstellungen');
+    expect(find.byKey(const Key('kopf-titel')).evaluate().single.widget, isA<Text>().having((t) => t.data, 'Titel', 'Einstellungen'));
+
+    // Aufgaben und Haushaltsbuch abschalten.
+    await tippe(tester, 'modul-aufgaben');
+    await tippe(tester, 'modul-finanzen');
+    final aus = c.read(bestandProvider).einstellungen.ausgeblendet;
+    expect(aus, {'aufgaben', 'finanzen'});
+    expect(Einstellungen.fromJson(c.read(bestandProvider).einstellungen.toJson()).ausgeblendet, aus);
+    await tester.runAsync(() async => await Future<void>.delayed(const Duration(milliseconds: 50)));
+    expect(g.erinnerungen.geplant.last.aufgaben, isEmpty, reason: 'keine Erinnerungen für abgeschaltete Module');
+
+    // Einkauf rückt in die Leiste, Haushaltsbuch und Aufgaben sind weg.
+    expect(find.byKey(const Key('nav-einkauf')), findsOneWidget);
+    expect(find.byKey(const Key('nav-aufgaben')), findsNothing);
+    await tippe(tester, 'nav-mehr');
+    expect(find.byKey(const Key('nav-finanzen')), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tippe(tester, 'nav-uebersicht');
+    expect(find.byKey(const Key('karte-geld')), findsNothing);
+    expect(find.byKey(const Key('karte-notizen')), findsOneWidget);
+    expect(find.text('Heute fällig'), findsNothing);
+    await tippe(tester, 'erfassen');
+    expect(find.byKey(const Key('erfassen-aufgabe')), findsNothing);
+    expect(find.byKey(const Key('erfassen-ausgabe')), findsNothing);
+    expect(find.byKey(const Key('erfassen-termin')), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    // Wieder an: die Daten sind noch da.
+    await tippe(tester, 'nav-mehr');
+    await tippe(tester, 'nav-einstellungen');
+    await tippe(tester, 'modul-aufgaben');
+    await tippe(tester, 'nav-aufgaben');
+    expect(find.text('Heute fällig'), findsWidgets);
+  });
+
   for (final (name, groesse) in [('klein', const Size(360, 640)), ('Tablet', const Size(900, 1200)), ('breit', const Size(1600, 1000))]) {
     testWidgets('Alle Bereiche ohne Layoutfehler ($name)', (tester) async {
       final g = TestGeraet();
@@ -377,7 +439,7 @@ void main() {
         await s.speichereAufgabe(Aufgabe(id: 'fertig', titel: 'Erledigt', erledigt: jetzt.toUtc(), geaendert: jetzt));
       });
       await tester.pumpAndSettle();
-      for (final bereich in ['uebersicht', 'termine', 'aufgaben', 'notizen', 'finanzen', 'einstellungen']) {
+      for (final bereich in ['uebersicht', 'termine', 'aufgaben', 'notizen', 'finanzen', 'einkauf', 'einstellungen']) {
         await tippe(tester, 'nav-$bereich');
         final fehler = tester.takeException();
         expect(fehler, isNull, reason: '$bereich: ${fehler is FlutterError ? fehler.toStringDeep() : fehler}');
