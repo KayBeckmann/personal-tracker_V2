@@ -29,10 +29,12 @@ IconData _icon(VaultDatei d) => d.istMarkdown
             ? Icons.picture_as_pdf_outlined
             : Icons.insert_drive_file_outlined;
 
-/// Dateien des Obsidian-Vaults (aus dem Sync). Ordner lassen sich
-/// durchgehen, Markdown bearbeiten; andere Dateien ansehen oder speichern.
+/// Dateien des Obsidian-Vaults (aus dem Sync) als zweite Ansicht der
+/// Notizen. Ordner lassen sich durchgehen, Markdown bearbeiten; andere
+/// Dateien ansehen oder speichern. [umschalter] steht unter dem Kopf.
 class VaultSeite extends ConsumerStatefulWidget {
-  const VaultSeite({super.key});
+  const VaultSeite({super.key, this.umschalter});
+  final Widget? umschalter;
 
   @override
   ConsumerState<VaultSeite> createState() => _VaultSeiteState();
@@ -155,8 +157,8 @@ class _VaultSeiteState extends ConsumerState<VaultSeite> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Seitenkopf(
-          oberzeile: '${v.dateien.length} ${v.dateien.length == 1 ? 'Datei' : 'Dateien'} · Ende-zu-Ende-verschlüsselt',
-          titel: 'Vault.',
+          oberzeile: 'Obsidian-Vault · ${v.dateien.length} ${v.dateien.length == 1 ? 'Datei' : 'Dateien'} · Ende-zu-Ende-verschlüsselt',
+          titel: 'Notizen.',
           unterzeile: 'Dein Obsidian-Vault über den Sync. Markdown lässt sich hier bearbeiten, Obsidian ist dafür nicht nötig.',
           aktionen: [
             if (sync.verbunden)
@@ -169,11 +171,12 @@ class _VaultSeiteState extends ConsumerState<VaultSeite> {
               ),
           ],
         ),
+        if (widget.umschalter != null) ...[const SizedBox(height: 20), widget.umschalter!],
         const SizedBox(height: 20),
         if (!sync.verbunden)
           const Hinweis(
             icon: Icons.cloud_off_outlined,
-            text: 'Der Vault kommt über den Sync. Verbinde die App unter „Speicher & Sicherheit“ und richte in Obsidian das Plugin „Personal Tracker Sync“ ein.',
+            text: 'Der Vault kommt über den Sync. Verbinde die App unter „Einstellungen“ und richte in Obsidian das Plugin „Personal Tracker Sync“ ein.',
           ),
         for (final d in gesperrt)
           Padding(

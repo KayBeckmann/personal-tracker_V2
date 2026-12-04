@@ -270,7 +270,7 @@ class _FreigabenSeiteState extends ConsumerState<FreigabenSeite> {
         if (!sync.verbunden)
           const Padding(
             padding: EdgeInsets.only(bottom: 12),
-            child: Hinweis(icon: Icons.cloud_off_outlined, text: 'Freigaben brauchen eine Sync-Verbindung (Speicher & Sicherheit).'),
+            child: Hinweis(icon: Icons.cloud_off_outlined, text: 'Freigaben brauchen eine Sync-Verbindung (Einstellungen).'),
           ),
         Karte(
           child: Row(

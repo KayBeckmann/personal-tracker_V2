@@ -12,6 +12,7 @@ import 'thema.dart';
 /// Zentrale Schnellerfassung („＋ Erfassen“): klar unterscheidbare
 /// Aktionen statt eines Kategorienzwangs.
 Future<void> erfassen(BuildContext context, WidgetRef ref) async {
+  final aus = ref.read(bestandProvider).einstellungen.ausgeblendet;
   final wahl = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
@@ -34,11 +35,13 @@ Future<void> erfassen(BuildContext context, WidgetRef ref) async {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              eintrag('termin', Icons.calendar_today_outlined, 'Termin', 'Mit Uhrzeit oder ganztägig, auch wiederkehrend'),
-              eintrag('aufgabe', Icons.task_alt, 'Aufgabe', 'Mit Fälligkeit und Wichtigkeit, auf Wunsch wiederkehrend'),
-              eintrag('notiz', Icons.notes_outlined, 'Notiz', 'Markdown, nur auf diesem Gerät'),
-              eintrag('ausgabe', Icons.remove_circle_outline, 'Ausgabe oder Einnahme', 'Gebucht oder geplant'),
-              eintrag('umbuchung', Icons.swap_horiz, 'Umbuchung', 'Zwischen zwei eigenen Konten'),
+              if (!aus.contains('termine')) eintrag('termin', Icons.calendar_today_outlined, 'Termin', 'Mit Uhrzeit oder ganztägig, auch wiederkehrend'),
+              if (!aus.contains('aufgaben')) eintrag('aufgabe', Icons.task_alt, 'Aufgabe', 'Mit Fälligkeit und Wichtigkeit, auf Wunsch wiederkehrend'),
+              if (!aus.contains('notizen')) eintrag('notiz', Icons.notes_outlined, 'Notiz', 'Markdown, nur auf diesem Gerät'),
+              if (!aus.contains('finanzen')) ...[
+                eintrag('ausgabe', Icons.remove_circle_outline, 'Ausgabe oder Einnahme', 'Gebucht oder geplant'),
+                eintrag('umbuchung', Icons.swap_horiz, 'Umbuchung', 'Zwischen zwei eigenen Konten'),
+              ],
             ],
           ),
         ),

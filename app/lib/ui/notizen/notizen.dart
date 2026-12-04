@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/modell/notiz.dart';
 import '../../core/sitzung.dart';
+import '../../core/sync/sync_dienst.dart';
+import '../../core/vault/vault_dienst.dart';
 import '../bausteine.dart';
 import '../format.dart';
 import '../thema.dart';
+import '../vault/vault.dart';
 import 'notiz_editor.dart';
 
+/// Notizen der App und – mit Sync – die Dateien des Obsidian-Vaults,
+/// umschaltbar oben auf der Seite.
 class NotizenSeite extends ConsumerStatefulWidget {
   const NotizenSeite({super.key});
 
@@ -17,6 +22,7 @@ class NotizenSeite extends ConsumerStatefulWidget {
 
 class _NotizenSeiteState extends ConsumerState<NotizenSeite> {
   final _suche = TextEditingController();
+  bool _vault = false;
 
   @override
   void dispose() {
@@ -26,6 +32,20 @@ class _NotizenSeiteState extends ConsumerState<NotizenSeite> {
 
   @override
   Widget build(BuildContext context) {
+    final mitVault = ref.watch(syncProvider.select((s) => s.verbunden)) || !ref.watch(vaultProvider.select((v) => v.leer));
+    final umschalter = !mitVault
+        ? null
+        : SegmentedButton<bool>(
+            key: const Key('notizen-quelle'),
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: Text('App-Notizen')),
+              ButtonSegment(value: true, label: Text('Obsidian-Vault', key: Key('notizen-vault'))),
+            ],
+            selected: {_vault},
+            onSelectionChanged: (s) => setState(() => _vault = s.first),
+          );
+    if (mitVault && _vault) return VaultSeite(umschalter: umschalter);
     final alle = ref.watch(bestandProvider).notizenNeuesteZuerst;
     final treffer = alle.where((n) => n.passtZu(_suche.text)).toList();
     return Column(
@@ -39,6 +59,7 @@ class _NotizenSeiteState extends ConsumerState<NotizenSeite> {
             FilledButton.icon(key: const Key('notiz-neu'), onPressed: () => notizOeffnen(context, null), icon: const Icon(Icons.add, size: 18), label: const Text('Notiz')),
           ],
         ),
+        if (umschalter != null) ...[const SizedBox(height: 20), umschalter],
         const SizedBox(height: 24),
         TextField(
           key: const Key('notiz-suche'),

@@ -25,8 +25,9 @@ void main() {
     final c = await appStarten(tester, a, groesse: handy);
     final rk = await direktEinrichten(tester, c);
 
-    // Ohne Sync gibt es keinen Vault in der Navigation.
-    expect(find.byKey(const Key('nav-vault')), findsNothing);
+    // Ohne Sync gibt es in den Notizen keinen Vault.
+    await tippe(tester, 'nav-notizen');
+    expect(find.byKey(const Key('notizen-quelle')), findsNothing);
     await tester.runAsync(() async {
       await c.read(syncProvider.notifier).verbinden(server: TestServer.adresse, recovery: RecoverySchluessel.lesen(rk)!, geraetName: 'Handy');
       final v = c.read(vaultProvider.notifier);
@@ -37,8 +38,9 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    await tippe(tester, 'nav-vault');
-    expect(find.text('Vault.'), findsOneWidget);
+    await tippe(tester, 'nav-notizen');
+    await tippe(tester, 'notizen-vault');
+    expect(find.textContaining('OBSIDIAN-VAULT'), findsOneWidget);
     expect(find.byKey(const Key('vault-ordner-Projekte')), findsOneWidget);
     expect(find.byKey(const Key('vault-ordner-.obsidian')), findsNothing);
     await tippe(tester, 'vault-versteckte');

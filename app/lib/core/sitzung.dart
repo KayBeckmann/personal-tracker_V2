@@ -654,7 +654,7 @@ class SitzungNotifier extends Notifier<Sitzung> {
       }
       return bestandAus(roh);
     });
-    if (alle.any((x) => x.bereich == 'termine' || x.bereich == 'aufgaben')) unawaited(_erinnerungenPlanen());
+    if (alle.any((x) => x.bereich == 'termine' || x.bereich == 'aufgaben' || x.bereich == 'einstellungen')) unawaited(_erinnerungenPlanen());
   }
 
   /// Die Konflikt-Fassung verwerfen; der aktuelle Datensatz bleibt.
@@ -667,7 +667,10 @@ class SitzungNotifier extends Notifier<Sitzung> {
     final s = state;
     if (s is! Entsperrt) return;
     try {
-      final status = await ref.read(erinnerungenProvider).planen(s.bestand, jetzt: _jetzt);
+      // Abgeschaltete Module erinnern nicht.
+      final b = s.bestand, aus = b.einstellungen.ausgeblendet;
+      final plan = b.kopie(termine: aus.contains('termine') ? const {} : null, aufgaben: aus.contains('aufgaben') ? const {} : null);
+      final status = await ref.read(erinnerungenProvider).planen(plan, jetzt: _jetzt);
       if (!ref.mounted) return;
       final jetzt = state;
       if (jetzt is Entsperrt) state = jetzt.mit(erinnerung: status);

@@ -89,7 +89,7 @@ Konflikt-Fassung erhalten, bis sie übernommen oder verworfen wird. Automatisch
 nur bei entsperrter App (nach dem Entsperren, 2 s nach Änderungen, alle 5 Min,
 per Knopf). Tests: `test/core/sync_test.dart` mit dem echten Server im Speicher.
 
-Vault (`core/vault/`, `ui/vault/`): Die Dateien sind ein eigener Sync-Bereich
+Vault (`core/vault/`, `ui/vault/`; in der App als Ansicht „Obsidian-Vault“ in den Notizen): Die Dateien sind ein eigener Sync-Bereich
 und nicht Teil der Sicherung (das Original liegt im Obsidian-Ordner; die App
 kann den Vault als ZIP exportieren). Pfad und Inhalt werden getrennt
 zusammengeführt; bei gleichzeitig verschiedenem Inhalt entsteht „Name (Konflikt
