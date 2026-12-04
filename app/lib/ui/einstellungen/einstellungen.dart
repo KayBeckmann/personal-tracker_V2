@@ -316,6 +316,28 @@ class _EinstellungenSeiteState extends ConsumerState<EinstellungenSeite> {
               ),
             ),
             Karte(
+              key: const Key('karte-module'),
+              titel: 'Module',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Abgeschaltete Module verschwinden aus Menü, Übersicht und Schnellerfassung und erinnern nicht mehr. '
+                      'Ihre Daten bleiben erhalten. Die Auswahl gilt für alle Geräte des Kontos.', style: klein),
+                  for (final m in Bereich.module)
+                    SwitchListTile(
+                      key: Key('modul-${m.name}'),
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(m.icon, size: 20, color: f.gedaempft),
+                      title: Text(m.titel),
+                      value: !b.einstellungen.ausgeblendet.contains(m.name),
+                      onChanged: (an) => ref.read(sitzungProvider.notifier).speichereEinstellungen(b.einstellungen.kopie(
+                            ausgeblendet: an ? ({...b.einstellungen.ausgeblendet}..remove(m.name)) : {...b.einstellungen.ausgeblendet, m.name},
+                          )),
+                    ),
+                ],
+              ),
+            ),
+            Karte(
               titel: 'Lokal auf diesem Gerät',
               marke: 'aktiv',
               child: Column(

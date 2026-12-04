@@ -250,7 +250,7 @@ class Plan {
 
 /// Persönliche Einstellungen (verschlüsselt gespeichert).
 class Einstellungen {
-  const Einstellungen({this.ausgabenrahmenCent, this.erinnerungMitTitel = false, this.letzteSicherung, this.vaultMaxMiB = 100, this.anzeigeName, this.katalogLesen = false, this.katalogBeitragen = false});
+  const Einstellungen({this.ausgabenrahmenCent, this.erinnerungMitTitel = false, this.letzteSicherung, this.vaultMaxMiB = 100, this.anzeigeName, this.katalogLesen = false, this.katalogBeitragen = false, this.ausgeblendet = const {}});
 
   /// Selbst gesetzter monatlicher Ausgabenrahmen — getrennt von der
   /// berechneten Prognose.
@@ -273,7 +273,11 @@ class Einstellungen {
   final bool katalogLesen;
   final bool katalogBeitragen;
 
-  Einstellungen kopie({int? Function()? ausgabenrahmenCent, bool? erinnerungMitTitel, DateTime? letzteSicherung, int? vaultMaxMiB, String? anzeigeName, bool? katalogLesen, bool? katalogBeitragen}) =>
+  /// Abgeschaltete Module (`termine`, `aufgaben`, `notizen`, `finanzen`,
+  /// `einkauf`). Gilt für das ganze Konto; die Daten bleiben erhalten.
+  final Set<String> ausgeblendet;
+
+  Einstellungen kopie({int? Function()? ausgabenrahmenCent, bool? erinnerungMitTitel, DateTime? letzteSicherung, int? vaultMaxMiB, String? anzeigeName, bool? katalogLesen, bool? katalogBeitragen, Set<String>? ausgeblendet}) =>
       Einstellungen(
         ausgabenrahmenCent: ausgabenrahmenCent != null ? ausgabenrahmenCent() : this.ausgabenrahmenCent,
         erinnerungMitTitel: erinnerungMitTitel ?? this.erinnerungMitTitel,
@@ -282,6 +286,7 @@ class Einstellungen {
         anzeigeName: anzeigeName ?? this.anzeigeName,
         katalogLesen: katalogLesen ?? this.katalogLesen,
         katalogBeitragen: katalogBeitragen ?? this.katalogBeitragen,
+        ausgeblendet: ausgeblendet ?? this.ausgeblendet,
       );
 
   Map<String, dynamic> toJson() => {
@@ -293,6 +298,7 @@ class Einstellungen {
         if (anzeigeName != null) 'anzeigeName': anzeigeName,
         if (katalogLesen) 'katalogLesen': true,
         if (katalogBeitragen) 'katalogBeitragen': true,
+        if (ausgeblendet.isNotEmpty) 'ausgeblendet': (ausgeblendet.toList()..sort()),
       };
 
   static Einstellungen fromJson(Map<String, dynamic> j) => Einstellungen(
@@ -303,5 +309,6 @@ class Einstellungen {
         anzeigeName: j['anzeigeName'] as String?,
         katalogLesen: j['katalogLesen'] == true,
         katalogBeitragen: j['katalogBeitragen'] == true,
+        ausgeblendet: {for (final m in (j['ausgeblendet'] as List?) ?? const []) m as String},
       );
 }
