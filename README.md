@@ -44,7 +44,7 @@ Weitere besprochene Anforderungen sind gezielte private Datei- und Ordnerfreigab
   - Verschieden geänderte Inhalte: Die zweite Fassung wird „Notiz (Konflikt 2026-11-24 1403 Handy).md“, auch beim wiederholten Konflikt ohne Überschreiben.
   - Löschungen landen in Obsidian im Papierkorb.
 - **Tracker-App:**
-  - Neuer Bereich „Vault“ mit Ordnern und Suche.
+  - Neuer Bereich „Vault“ mit Ordnern und Suche (seit 0.11 als Ansicht in „Notizen“).
   - Markdown bearbeiten, ohne YAML oder `[[Wikilinks]]` umzuschreiben, und Bilder ansehen.
   - Anlegen, Umbenennen, Löschen und ZIP-Export.
 - **Dateigrößen:** Große Dateien liegen in verschlüsselten Blöcken (Server 1.1.0, DB-Schema 2). Die Grenze ist einstellbar, Standard 100 MiB.
@@ -110,6 +110,14 @@ Weitere besprochene Anforderungen sind gezielte private Datei- und Ordnerfreigab
 - **Feste Ketten:** Ketten kommen aus einer Liste; andere Läden lassen sich privat führen, aber nicht veröffentlichen.
 - **Katalog:** Veröffentlicht wird nur mit Region und Kette aus der Liste. Ältere Beiträge anderer Instanzen mit eindeutigem Text (z. B. „GVM“) zählen zur passenden Region. Daten, Quellen und Lizenzen: [protokoll/REGIONEN.md](protokoll/REGIONEN.md).
 - **Server 1.6.0:** DB-Schema unverändert (6). App-Schema 8, App 0.10.0, Plugin 0.2.3.
+
+## Stand 0.11 (umgesetzt, Abnahme auf Geräten offen)
+
+- **Vault in Notizen:** Es gibt keinen eigenen Menüpunkt „Vault“ mehr. Mit Sync schaltet man in „Notizen“ oben zwischen „App-Notizen“ und „Obsidian-Vault“ um. Vault-Sync, Freigaben von Vault-Ordnern, Plugin und Agenten-Werkzeuge bleiben unverändert.
+- **Module an und aus:** Unter „Einstellungen → Module“ lassen sich Termine, Aufgaben, Notizen, Haushaltsbuch und Einkauf abschalten. Sie verschwinden aus Menü, Übersicht und Schnellerfassung und erinnern nicht mehr; die Daten bleiben. Die Auswahl gilt für das ganze Konto und synchronisiert verschlüsselt.
+- **Kleine Bildschirme:** Unten eine feste Leiste mit Übersicht, den ersten drei eingeschalteten Modulen und „Mehr“ für den Rest (weitere Module, Freigaben, Einstellungen). Oben nur Titel, Sync-Status und Sperren.
+- **„Speicher & Sicherheit“** heißt jetzt „Einstellungen“.
+- App 0.11.0, App-Schema unverändert (8), Server unverändert.
 
 ## Mock-ups
 
